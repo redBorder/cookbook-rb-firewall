@@ -19,7 +19,7 @@ Source0: %{name}-%{version}.tar.gz
 %install
 mkdir -p %{buildroot}/var/chef/cookbooks/rb-firewall
 cp -f -r  resources/* %{buildroot}/var/chef/cookbooks/rb-firewall
-chmod -R u=rwX,go=rX %{buildroot}/var/chef/cookbooks/rb-firewall
+chmod -R u+rwX,go+rX,go-w %{buildroot}/var/chef/cookbooks/rb-firewall
 install -D -m 0644 README.md %{buildroot}/var/chef/cookbooks/rb-firewall/README.md
 
 %pre
@@ -32,7 +32,9 @@ case "$1" in
   ;;
   2)
     # This is an upgrade.
-    su - -s /bin/bash -c 'source /etc/profile && rvm gemset use default && env knife cookbook upload rb-firewall'
+    if systemctl is-active --quiet opscode-erchef; then
+      su - -s /bin/bash -c 'source /etc/profile && rvm gemset use default && env knife cookbook upload rb-firewall'
+    fi
   ;;
 esac
 

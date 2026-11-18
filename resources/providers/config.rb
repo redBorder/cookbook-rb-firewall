@@ -72,6 +72,7 @@ action :add do
   vault_sensor_in_proxy_nodes = new_resource.vault_sensor_in_proxy_nodes || []
   all_managed_rich_rules = Hash.new { |hash, key| hash[key] = [] }
   needs_libvirt = new_resource.needs_libvirt_zone
+  manager_services = new_resource.manager_services || {}
 
   dnf_package 'firewalld' do
     action :upgrade
@@ -130,6 +131,22 @@ action :add do
       end
       zone_rules = node['firewall']['roles'][role][zone].to_hash
       next if zone_rules.nil?
+
+      # vsftpd (cookbook-vsftpd, config-snapshot backup/rollback
+      # feature) only needs tcp 21 + the passive range reachable while the
+      # service is actually enabled -- keep it out of the static attribute
+      # table so it stays closed (and gets closed again if toggled off,
+      # via the removal pass below) on managers that don't use it.
+      # Opened in both home and public: network devices push their config
+      # over whichever zone they actually reach this manager on -- home
+      # alone isn't enough, since devices are typically only routable via
+      # public (confirmed live: device's FTP push never reached vsftpd at
+      # all when only home had the port open).
+      if role == 'manager' && %w(home public).include?(zone) && manager_services['ftp']
+        zone_rules = zone_rules.dup
+        zone_rules['tcp_ports'] = Array(zone_rules['tcp_ports']) | ([21] + (21000..21010).to_a)
+      end
+
       all_managed_rich_rules[zone].concat(zone_rules['rich_rules'] || [])
 
       existing_tcp_ports, existing_udp_ports = get_existing_ports_in_zone(zone)
@@ -206,6 +223,25 @@ action :add do
     allowed_addresses = get_ips_allowed_for_sflow_in_proxy(flow_sensor_in_proxy_nodes)
     allowed_addresses.each do |ip|
       all_managed_rich_rules['public'] << "rule family=\"ipv4\" source address=\"#{ip}\" port port=\"#{port}\" protocol=\"udp\" accept"
+    end
+  end
+
+  # grr services
+  if is_manager?
+    grr_ports = {
+      'grr-fleetspeak' => { 8443 => %w(public) },
+      'grr-adminui'    => { 8002 => %w(home public) },
+      'grr-frontend'   => { 8084 => %w(home) },
+    }
+
+    grr_ports.each do |service_name, port_zones|
+      action = new_resource.manager_services[service_name] ? :create : :delete
+
+      port_zones.each do |target_port, zones|
+        zones.each do |zone|
+          apply_rule(:port, { port: target_port, action: action }, zone, 'tcp')
+        end
+      end
     end
   end
 
