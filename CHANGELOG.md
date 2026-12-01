@@ -1,6 +1,14 @@
 cookbook-rb-firewall CHANGELOG
 ===============
 
+## 3.0.0
+
+  - Miguel Negrón
+    - [2d46957] Merge pull request #87 from redBorder/improvement/#27293_minio_to_seaweed
+  - manegron
+    - [2d46957] Merge pull request #87 from redBorder/improvement/#27293_minio_to_seaweed
+    - [b0a4144] Swap minio by seaweed
+
 ## 2.2.0
 
   - Miguel Negrón
