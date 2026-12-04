@@ -1,6 +1,34 @@
 cookbook-rb-firewall CHANGELOG
 ===============
 
+## 3.0.0
+
+  - Miguel Negrón
+    - [2d46957] Merge pull request #87 from redBorder/improvement/#27293_minio_to_seaweed
+  - manegron
+    - [2d46957] Merge pull request #87 from redBorder/improvement/#27293_minio_to_seaweed
+    - [b0a4144] Swap minio by seaweed
+
+## 2.2.0
+
+  - Miguel Negrón
+    - [4aca2a7] Merge pull request #79 from redBorder/feature/#26715_make_backup_policy_compatible_with_proxies
+  - manegron
+    - [4aca2a7] Merge pull request #79 from redBorder/feature/#26715_make_backup_policy_compatible_with_proxies
+    - [bff71c9] resources/
+    - [55d83bc] Merge branch 'development' into feature/#26715_make_backup_policy_compatible_with_proxies
+  - Juan Soto
+    - [9b02595] Open FTP ports in a proxy's public zone when its ftp service is enabled
+
+## 2.1.0
+
+  - manegron
+    - [8d6e961] Only open 8010 in zone home
+  - vimesa
+    - [d4e8869] Release 2.0.1
+  - flopez-redborder
+    - [7cf322e] Bugfix/#27215 add 8443 to home zone (#85)
+
 ## 2.0.1
 
   - flopez-redborder
