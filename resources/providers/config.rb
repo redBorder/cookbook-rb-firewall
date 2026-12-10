@@ -230,10 +230,10 @@ action :add do
     end
   end
 
-  # redborder-netflow2kafka and redborder-sflow2kafka /health, checked by keepalived on every manager
+  # redborder-netflow2kafka, redborder-sflow2kafka and redborder-syslog2kafka /health, checked by keepalived on every manager
   if is_manager?
     get_ips_of_other_managers.each do |ip|
-      [7983, 7984].each do |health_port|
+      [7983, 7984, 7985].each do |health_port|
         all_managed_rich_rules['public'] << "rule family=\"ipv4\" source address=\"#{ip}\" port port=\"#{health_port}\" protocol=\"tcp\" accept"
       end
     end
