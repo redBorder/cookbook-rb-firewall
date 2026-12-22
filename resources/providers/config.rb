@@ -68,12 +68,13 @@ action :add do
   ip_addr = new_resource.ip_addr
   flow_sensors = new_resource.flow_sensors || []
   flow_sensor_in_proxy_nodes = new_resource.flow_sensor_in_proxy_nodes || []
-  ip_address_ips_nodes = get_ip_of_manager_ips_nodes
   vault_sensor_in_proxy_nodes = new_resource.vault_sensor_in_proxy_nodes || []
   all_managed_rich_rules = Hash.new { |hash, key| hash[key] = [] }
   needs_libvirt = new_resource.needs_libvirt_zone
   manager_services = new_resource.manager_services || {}
   proxy_services = new_resource.proxy_services || {}
+  # Without a sync network, the home zone is also the network of the sensors
+  single_interface_manager = is_manager? && sync_ip == ip_addr
 
   dnf_package 'firewalld' do
     action :upgrade
@@ -151,6 +152,11 @@ action :add do
         zone_rules['tcp_ports'] = Array(zone_rules['tcp_ports']) | ([21] + (21000..21010).to_a)
       end
 
+      if single_interface_manager && zone == 'home'
+        zone_rules = zone_rules.dup
+        zone_rules['tcp_ports'] = Array(zone_rules['tcp_ports']) - [9092]
+      end
+
       all_managed_rich_rules[zone].concat(zone_rules['rich_rules'] || [])
 
       existing_tcp_ports, existing_udp_ports = get_existing_ports_in_zone(zone)
@@ -184,11 +190,11 @@ action :add do
     end
   end
 
-  if is_manager? && sync_ip != ip_addr
-    port = 9092 # Kafka
-    allowed_addresses = ip_address_ips_nodes.empty? ? [] : ip_address_ips_nodes.map { |ips| ips[:ipaddress] }
-    allowed_addresses.each do |ip|
-      all_managed_rich_rules['public'] << "rule family=\"ipv4\" source address=\"#{ip}\" port port=\"#{port}\" protocol=\"tcp\" accept"
+  # Kafka is never opened to the sensors, they send their data to http2k (443)
+  if single_interface_manager
+    port = 9092
+    get_ips_of_other_managers.each do |ip|
+      all_managed_rich_rules['home'] << "rule family=\"ipv4\" source address=\"#{ip}\" port port=\"#{port}\" protocol=\"tcp\" accept"
     end
   end
 

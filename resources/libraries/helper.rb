@@ -128,11 +128,6 @@ module Firewall
       node.role?('ips-sensor') || node.role?('ipscp-sensor')
     end
 
-    def get_ip_of_manager_ips_nodes
-      sensors = search(:node, '(role:ips-sensor OR role:intrusion-sensor)').sort
-      sensors.map { |s| { ipaddress: s['ipaddress'] } }
-    end
-
     # Returns every IPv4 address of the other managers. keepalived checks the services from
     # the address of the network the virtual IP is in, which may not be the node ipaddress.
     def get_ips_of_other_managers
