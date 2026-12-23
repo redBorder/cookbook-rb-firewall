@@ -1,6 +1,11 @@
 cookbook-rb-firewall CHANGELOG
 ===============
 
+## 4.1.0
+
+  - Juan Soto
+    - [964ee83] Open the redborder-syslog2kafka health port between managers
+
 ## 4.0.0
 
   - Miguel Negrón
