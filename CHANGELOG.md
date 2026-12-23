@@ -1,6 +1,14 @@
 cookbook-rb-firewall CHANGELOG
 ===============
 
+## 4.0.0
+
+  - Miguel Negrón
+    - [374aaa0] Merge pull request #88 from redBorder/improvement/#27292_remove_consul
+  - manegron
+    - [374aaa0] Merge pull request #88 from redBorder/improvement/#27292_remove_consul
+    - [a98061c] Remove consul dependencies
+
 ## 3.0.0
 
   - Miguel Negrón
