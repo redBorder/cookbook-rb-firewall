@@ -151,6 +151,16 @@ action :add do
         zone_rules['tcp_ports'] = Array(zone_rules['tcp_ports']) | ([21] + (21000..21010).to_a)
       end
 
+      # Consul is no longer used (the cluster names are in /etc/hosts), but during
+      # the migration it keeps running in this manager until every manager has
+      # migrated (cookbook rb-manager, recipe configure_hosts): keep its ports
+      # open until then, they are closed in the run after its removal
+      if role == 'manager' && zone == 'home' && ::File.exist?('/usr/lib/systemd/system/consul.service')
+        zone_rules = zone_rules.dup
+        zone_rules['tcp_ports'] = Array(zone_rules['tcp_ports']) | [53, 8300, 8301, 8302, 8500]
+        zone_rules['udp_ports'] = Array(zone_rules['udp_ports']) | [53, 8301, 8302]
+      end
+
       all_managed_rich_rules[zone].concat(zone_rules['rich_rules'] || [])
 
       existing_tcp_ports, existing_udp_ports = get_existing_ports_in_zone(zone)
