@@ -1,6 +1,14 @@
 cookbook-rb-firewall CHANGELOG
 ===============
 
+## 4.2.0
+
+  - Miguel Negrón
+    - [1cbc147] Merge pull request #94 from redBorder/feature/gateway_smtp_port
+  - manegron
+    - [1cbc147] Merge pull request #94 from redBorder/feature/gateway_smtp_port
+    - [87b318d] Open the SMTP port in the mail gateways
+
 ## 4.1.1
 
   - Miguel Negrón
