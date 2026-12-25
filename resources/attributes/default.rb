@@ -41,4 +41,10 @@ default['firewall']['roles'] = {
       'udp_ports' => [161, 162],
     },
   },
+  # Mail gateway: postfix receives the mail to filter (cookbook-rb-mailgateway)
+  'gateway' => {
+    'public' => {
+      'tcp_ports' => [25],
+    },
+  },
 }

@@ -128,6 +128,10 @@ module Firewall
       node.role?('ips-sensor') || node.role?('ipscp-sensor')
     end
 
+    def is_gateway?
+      node.role?('gateway-sensor')
+    end
+
     def get_ip_of_manager_ips_nodes
       sensors = search(:node, '(role:ips-sensor OR role:intrusion-sensor)').sort
       sensors.map { |s| { ipaddress: s['ipaddress'] } }

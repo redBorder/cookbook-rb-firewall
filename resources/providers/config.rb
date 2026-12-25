@@ -121,6 +121,7 @@ action :add do
     'manager' => manager_zones,
     'proxy' => %w(public),
     'ips' => %w(public),
+    'gateway' => %w(public),
   }
   roles.each do |role, zones|
     next unless send("is_#{role}?")
@@ -210,7 +211,7 @@ action :add do
       all_managed_rich_rules['public'] << "rule family=\"ipv4\" source address=\"#{ip}\" port port=\"#{port}\" protocol=\"tcp\" accept"
       all_managed_rich_rules['public'] << "rule family=\"ipv4\" source address=\"#{ip}\" port port=\"#{port}\" protocol=\"udp\" accept"
     end
-  elsif !is_ips?
+  elsif !is_ips? && !is_gateway?
     port = 514
     proxy_vault_ips = get_vault_ips_in_proxies(vault_sensor_in_proxy_nodes)
     query = 'role:manager OR role:vault-sensor'
