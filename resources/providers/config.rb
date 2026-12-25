@@ -313,6 +313,20 @@ action :add do
     end
   end
 
+  # The serf RPC (127.0.0.1:7373) has no auth, and its queries certificate-admin and
+  # databag-secret return the chef admin key and the data bag secret: only root may connect
+  # to it. The zones do not filter lo and a rich rule can not match the user, so it is a
+  # direct rule (permanent, and runtime so that it applies without a reload)
+  if is_manager?
+    serf_rpc_rule = 'ipv4 filter OUTPUT 0 -o lo -p tcp -d 127.0.0.1 --dport 7373 -m owner ! --uid-owner 0 -j REJECT --reject-with tcp-reset'
+    { 'serf_rpc_root_only_permanent' => '--permanent ', 'serf_rpc_root_only' => '' }.each do |name, permanent|
+      execute name do
+        command "firewall-cmd #{permanent}--direct --add-rule #{serf_rpc_rule}"
+        not_if "firewall-cmd #{permanent}--direct --query-rule #{serf_rpc_rule}"
+      end
+    end
+  end
+
   execute 'reload_firewalld' do
     command 'firewall-cmd --reload'
     only_if do
