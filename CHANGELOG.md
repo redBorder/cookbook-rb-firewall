@@ -1,6 +1,14 @@
 cookbook-rb-firewall CHANGELOG
 ===============
 
+## 4.1.1
+
+  - Miguel Negrón
+    - [f066e99] Merge pull request #93 from redBorder/bugfix/serf_rpc_root_only
+  - manegron
+    - [f066e99] Merge pull request #93 from redBorder/bugfix/serf_rpc_root_only
+    - [520b99e] Allow only root to connect to the serf RPC
+
 ## 4.1.0
 
   - Juan Soto
