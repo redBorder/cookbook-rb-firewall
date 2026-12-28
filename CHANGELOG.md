@@ -1,6 +1,13 @@
 cookbook-rb-firewall CHANGELOG
 ===============
 
+## 4.2.2
+
+  - Miguel Negrón
+    - [0ad4048] Merge pull request #96 from redBorder/improvement/#27844_vortex_status_http
+  - manegron
+    - [0ad4048] Open the status port of vortex (8479) between the managers
+
 ## 4.2.1
 
   - Miguel Negrón
