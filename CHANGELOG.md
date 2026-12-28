@@ -1,6 +1,13 @@
 cookbook-rb-firewall CHANGELOG
 ===============
 
+## 4.2.1
+
+  - Miguel Negrón
+    - [303b8ad] Merge pull request #95 from redBorder/feature/sbom
+  - manegron
+    - [303b8ad] Generate the SBOM and the vulnerability report of each release
+
 ## 4.2.0
 
   - Miguel Negrón
