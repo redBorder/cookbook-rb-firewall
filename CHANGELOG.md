@@ -1,6 +1,13 @@
 cookbook-rb-firewall CHANGELOG
 ===============
 
+## 4.3.0
+
+  - Miguel Negrón
+    - [3c725bc] Merge pull request #99 from redBorder/improvement/#27940_monitor_status_tcp
+  - manegron
+    - [1ad774c] Open the status port of redborder-monitor in the home zone
+
 ## 4.2.4
 
   - Miguel Negrón
