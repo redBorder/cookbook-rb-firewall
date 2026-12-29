@@ -1,6 +1,13 @@
 cookbook-rb-firewall CHANGELOG
 ===============
 
+## 4.2.3
+
+  - Miguel Negrón
+    - [617cc82] Merge pull request #97 from redBorder/bugfix/#27893_close_rb_reputation_public
+  - manegron
+    - [617cc82] Do not open 7777 (redborder-reputation) in the public zone of the managers
+
 ## 4.2.2
 
   - Miguel Negrón
