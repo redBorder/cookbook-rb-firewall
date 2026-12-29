@@ -13,6 +13,8 @@ default['firewall']['roles'] = {
         11211, 8478,
         # redborder-vortex read-only status (GET /v1/status) for the monitor of the webui
         8479,
+        # redborder-monitor status (errors per sensor) for the monitor of the webui
+        8480,
         # SeaweedFS (S3): S3 gateway, master, volume and filer (HTTP and gRPC)
         8333, 18333, 9333, 19333, 9340, 19340, 9350, 19350,
         26379, 26380, 11434, 9191,
