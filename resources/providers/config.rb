@@ -162,6 +162,25 @@ action :add do
         zone_rules['udp_ports'] = Array(zone_rules['udp_ports']) | [53, 8301, 8302]
       end
 
+      # Ports of optional manager services: in the zone list only while the service is
+      # enabled, so the removal pass below closes them when it is not. Deleting them
+      # apart in every run (and adding 8010 back after the removal pass had closed
+      # it) reloaded firewalld in every chef run
+      if role == 'manager'
+        optional_ports = {
+          'redborder-hub'  => { 'home' => [8010] },
+          'grr-fleetspeak' => { 'home' => [8443], 'public' => [8443] },
+          'grr-adminui'    => { 'home' => [8002], 'public' => [8002] },
+          'grr-frontend'   => { 'home' => [8084] },
+        }
+        optional_ports.each do |service_name, ports_by_zone|
+          next unless manager_services[service_name] && ports_by_zone[zone]
+
+          zone_rules = zone_rules.dup
+          zone_rules['tcp_ports'] = Array(zone_rules['tcp_ports']) | ports_by_zone[zone]
+        end
+      end
+
       all_managed_rich_rules[zone].concat(zone_rules['rich_rules'] || [])
 
       existing_tcp_ports, existing_udp_ports = get_existing_ports_in_zone(zone)
@@ -250,33 +269,6 @@ action :add do
     end
   end
 
-  # grr services
-  if is_manager?
-    grr_ports = {
-      'grr-fleetspeak' => { 8443 => %w(home public) },
-      'grr-adminui'    => { 8002 => %w(home public) },
-      'grr-frontend'   => { 8084 => %w(home) },
-    }
-
-    grr_ports.each do |service_name, port_zones|
-      action = new_resource.manager_services[service_name] ? :create : :delete
-
-      port_zones.each do |target_port, zones|
-        zones.each do |zone|
-          apply_rule(:port, { port: target_port, action: action }, zone, 'tcp')
-        end
-      end
-    end
-  end
-
-  # redborder-hub: only reached through the sync network (hub peers and nginx
-  # upstreams). Satellites connect through nginx on 443. Any 8010 left open in
-  # public is closed by the removal pass above.
-  if is_manager?
-    hub_action = new_resource.manager_services['redborder-hub'] ? :create : :delete
-    apply_rule(:port, { port: 8010, action: hub_action }, 'home', 'tcp')
-  end
-
   all_managed_rich_rules.each do |zone, final_rules|
     # Check if the zone exists
     unless zone_exists?(zone)
@@ -330,9 +322,11 @@ action :add do
 
   execute 'reload_firewalld' do
     command 'firewall-cmd --reload'
+    # firewalld lists the runtime and the permanent rich rules in different orders:
+    # compared as text they always differed and firewalld was reloaded in every run
     only_if do
-      runtime_rules = `firewall-cmd --zone=public --list-rich-rules`.strip
-      permanent_rules = `firewall-cmd --permanent --zone=public --list-rich-rules`.strip
+      runtime_rules = `firewall-cmd --zone=public --list-rich-rules`.split("\n").sort
+      permanent_rules = `firewall-cmd --permanent --zone=public --list-rich-rules`.split("\n").sort
       runtime_rules != permanent_rules
     end
     action :run

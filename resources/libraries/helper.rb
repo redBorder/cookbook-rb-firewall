@@ -69,7 +69,7 @@ module Firewall
     end
 
     def get_existing_ports_in_zone(zone)
-      ports = shell_out!("firewall-cmd --zone=#{zone} --list-ports").stdout
+      ports = shell_out!("firewall-cmd --permanent --zone=#{zone} --list-ports").stdout
       existing_tcp_ports = []
       existing_udp_ports = []
       ports.split(' ').each do |port|
@@ -81,7 +81,7 @@ module Firewall
     end
 
     def get_existing_protocols_in_zone(zone)
-      protocols = shell_out!("firewall-cmd --zone=#{zone} --list-protocols").stdout
+      protocols = shell_out!("firewall-cmd --permanent --zone=#{zone} --list-protocols").stdout
       existing_protocols = []
       protocols.split(' ').each do |protocol|
         existing_protocols << protocol
