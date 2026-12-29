@@ -1,6 +1,13 @@
 cookbook-rb-firewall CHANGELOG
 ===============
 
+## 4.2.4
+
+  - Miguel Negrón
+    - [ecd0c89] Merge pull request #98 from redBorder/bugfix/#27904_idempotent_firewall_rules
+  - manegron
+    - [ecd0c89] Change the firewall rules only when they differ from the current ones
+
 ## 4.2.3
 
   - Miguel Negrón
