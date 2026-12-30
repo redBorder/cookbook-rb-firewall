@@ -1,6 +1,13 @@
 cookbook-rb-firewall CHANGELOG
 ===============
 
+## 4.3.2
+
+  - Miguel Negrón
+    - [deaa532] Merge pull request #104 from redBorder/improvement/#28023_actions_node24
+  - manegron
+    - [74d7996] Update the pinned actions to their Node 24 versions
+
 ## 4.3.1
 
   - Miguel Negrón
