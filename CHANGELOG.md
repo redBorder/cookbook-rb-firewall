@@ -1,6 +1,13 @@
 cookbook-rb-firewall CHANGELOG
 ===============
 
+## 4.3.3
+
+  - Miguel Negrón
+    - [6d7613d] Merge pull request #105 from redBorder/improvement/#28026_cookbook_sbom_deps
+  - manegron
+    - [7906f6a] Add the cookbook dependencies and the installed packages to the SBOM
+
 ## 4.3.2
 
   - Miguel Negrón
