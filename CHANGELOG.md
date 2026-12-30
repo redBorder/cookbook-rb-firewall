@@ -1,6 +1,13 @@
 cookbook-rb-firewall CHANGELOG
 ===============
 
+## 4.3.1
+
+  - Miguel Negrón
+    - [3446eb2] Merge pull request #100 from redBorder/improvement/#27985_pin_ci_tools
+  - manegron
+    - [7934ec5] Pin the CI tools and restrict the workflow token
+
 ## 4.3.0
 
   - Miguel Negrón
