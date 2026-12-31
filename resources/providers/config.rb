@@ -269,6 +269,17 @@ action :add do
     end
   end
 
+  # snmpd, only for the external NMSs. On managers also in home: it gets all the traffic
+  # when the sync network is the management one
+  if is_manager? || is_proxy? || is_ips?
+    snmp_rules = snmp_allowed_sources.map do |family, source|
+      "rule family=\"#{family}\" source address=\"#{source}\" port port=\"161\" protocol=\"udp\" accept"
+    end
+    (is_manager? ? %w(home public) : %w(public)).each do |zone|
+      all_managed_rich_rules[zone].concat(snmp_rules)
+    end
+  end
+
   all_managed_rich_rules.each do |zone, final_rules|
     # Check if the zone exists
     unless zone_exists?(zone)

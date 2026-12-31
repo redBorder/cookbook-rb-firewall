@@ -241,6 +241,17 @@ module Firewall
       vault_sensor_in_proxy_nodes.flat_map { |h| h.values.map { |v| v['ipaddress'] } }.compact.uniq
     end
 
+    # Returns [family, source] of each valid IP or network of the NMSs allowed to query snmpd
+    def snmp_allowed_sources
+      Array(node.dig('redborder', 'snmp', 'allowed_sources')).map do |source|
+        source = source.to_s.strip
+        [IPAddr.new(source).ipv6? ? 'ipv6' : 'ipv4', source]
+      rescue IPAddr::Error
+        Chef::Log.error("Invalid source in redborder/snmp/allowed_sources: #{source.inspect}")
+        nil
+      end.compact.uniq
+    end
+
     def get_existing_sources(zone)
       networks = shell_out!("firewall-cmd --permanent --zone=#{zone} --list-sources").stdout
       existing_networks = []

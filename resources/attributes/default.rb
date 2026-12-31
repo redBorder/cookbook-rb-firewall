@@ -1,5 +1,7 @@
 default['firewalld']['user'] = 'firewall'
 
+# 161/udp (snmpd) is not in the lists: it is only opened to the NMSs of
+# node['redborder']['snmp']['allowed_sources']
 default['firewall']['roles'] = {
   'manager' => {
     'home' => {
@@ -20,14 +22,14 @@ default['firewall']['roles'] = {
         26379, 26380, 11434, 9191,
         7777, 8099
       ],
-      'udp_ports' => [123, 161, 162, 514, 1812, 1813, 2055, 5353, 6343, 7946, 11211],
+      'udp_ports' => [123, 162, 514, 1812, 1813, 2055, 5353, 6343, 7946, 11211],
       'protocols' => %w(igmp 112),
       'rich_rules' => ['rule family="ipv4" source address="224.0.0.18" accept'],
     },
     'public' => {
       # 7777 (redborder-reputation) only in home: the mail gateways reach it through nginx (443)
       'tcp_ports' => [80, 443, 2056, 2057, 2058, 7779, 9191],
-      'udp_ports' => [123, 161, 162, 1812, 1813, 2055, 5353],
+      'udp_ports' => [123, 162, 1812, 1813, 2055, 5353],
       'protocols' => ['112'],
       'rich_rules' => ['rule family="ipv4" source address="224.0.0.18" accept'],
     },
@@ -38,12 +40,12 @@ default['firewall']['roles'] = {
   'proxy' => {
     'public' => {
       'tcp_ports' => [2056, 2057, 2058, 7779],
-      'udp_ports' => [161, 162, 1812, 1813, 2055],
+      'udp_ports' => [162, 1812, 1813, 2055],
     },
   },
   'ips' => {
     'public' => {
-      'udp_ports' => [161, 162],
+      'udp_ports' => [162],
     },
   },
   # Mail gateway: postfix receives the mail to filter (cookbook-rb-mailgateway)
